@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFB — Liga de Fútbol</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+.btn{ @apply px-4 py-2 rounded-2xl font-semibold shadow-sm; }
+.card{ @apply bg-white rounded-2xl shadow p-4; }
+body{ @apply bg-slate-100; }
+.asc{ color:green; font-weight:bold; }
+.desc{ color:red; font-weight:bold; }
+.top3{ color:blue; font-weight:bold; }
+.playoff{ color:orange; font-weight:bold; }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="max-w-6xl mx-auto p-4 md:p-8 space-y-6">
+<header class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<img id="appLogo" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/26bd.svg" class="w-8 h-8" alt="ball"/>
+<h1 class="text-2xl md:text-3xl font-extrabold">OFB — Liga de Fútbol</h1>
+</div>
+<div class="flex items-center gap-2">
+<button id="btnLogout" class="btn bg-slate-200">Salir</button>
+</div>
+</header>
+
+<!-- Inicio -->
+<section id="view-inicio" class="grid md:grid-cols-3 gap-4">
+<div class="card flex flex-col gap-3">
+<h2 class="text-xl font-bold">Inscribir equipo</h2>
+<input id="reg-correo" class="border p-2 rounded" placeholder="Correo"/>
+<input id="reg-tiktok" class="border p-2 rounded" placeholder="Usuario TikTok"/>
+<input id="reg-roblox" class="border p-2 rounded" placeholder="Usuario Roblox"/>
+<input id="reg-nombre" class="border p-2 rounded" placeholder="Nombre del equipo"/>
+<input id="reg-logo" class="border p-2 rounded" placeholder="Logo (URL)"/>
+<input id="reg-pass" class="border p-2 rounded" type="password" placeholder="Contraseña"/>
+<button id="btnRegistrar" class="btn bg-blue-600 text-white">Registrar</button>
+</div>
+
+<div class="card flex flex-col gap-3">
+<h2 class="text-xl font-bold">Ya tengo equipo</h2>
+<input id="login-nombre" class="border p-2 rounded" placeholder="Nombre del equipo"/>
+<input id="login-pass" class="border p-2 rounded" type="password" placeholder="Contraseña"/>
+<button id="btnLogin" class="btn bg-green-600 text-white">Entrar</button>
+</div>
+
+<div class="card flex flex-col gap-3">
+<h2 class="text-xl font-bold">Soy admin</h2>
+<input id="admin-correo" class="border p-2 rounded" placeholder="Correo"/>
+<input id="admin-pass" class="border p-2 rounded" type="password" placeholder="Contraseña"/>
+<button id="btnAdminLogin" class="btn bg-red-600 text-white">Entrar</button>
+<p class="text-xs text-slate-500">Introduce tus credenciales para acceder como admin.</p>
+</div>
+</section>
+
+<!-- Panel Equipo -->
+<section id="view-panel" class="hidden space-y-6">
+<div class="card flex items-center justify-between">
+<div class="flex items-center gap-3">
+<img id="team-logo" class="w-12 h-12 rounded-full object-cover"/>
+<div>
+<h3 id="team-nombre" class="text-xl font-bold"></h3>
+<p class="text-sm">División: <span id="team-division">—</span> · Saldo: <span id="team-saldo">0</span> M€</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button id="btnIrInscribir" class="btn bg-indigo-600 text-white">1) Inscribir jugadores</button>
+<button id="btnIrMercado" class="btn bg-emerald-600 text-white">2) Mercado de fichajes</button>
+<button id="btnIrLigas" class="btn bg-slate-700 text-white">3) Ligas</button>
+<button id="btnIrCalendario" class="btn bg-slate-700 text-white">4) Calendario</button>
+</div>
+</div>
+
+<!-- Inscribir jugadores -->
+<div id="panel-inscribir" class="card hidden space-y-4">
+<h3 class="text-lg font-semibold">Inscribir jugadores (máx. 15 · cláusula ≤ 100M)</h3>
+<div class="grid md:grid-cols-4 gap-2">
+<input id="jug-tiktok" class="border p-2 rounded" placeholder="Usuario TikTok"/>
+<input id="jug-roblox" class="border p-2 rounded" placeholder="Usuario Roblox"/>
+<input id="jug-apodo" class="border p-2 rounded" placeholder="Apodo"/>
+<input id="jug-clausula" type="number" class="border p-2 rounded" placeholder="Cláusula (M€)"/>
+</div>
+<button id="btnGuardarJugador" class="btn bg-indigo-600 text-white">Guardar jugador</button>
+<div>
+<h4 class="font-semibold mb-2">Mi plantilla</h4>
+<div id="lista-mis-jugadores" class="grid md:grid-cols-2 gap-3"></div>
+</div>
+</div>
+
+<!-- Mercado -->
+<div id="panel-mercado" class="card hidden space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-lg font-semibold">Mercado de fichajes</h3>
+<input id="buscador" class="border p-2 rounded w-64" placeholder="Buscar jugador/equipo"/>
+</div>
+<div id="lista-mercado" class="grid md:grid-cols-2 gap-3"></div>
+</div>
+
+<!-- Ligas -->
+<div id="panel-ligas" class="card hidden space-y-4">
+<h3 class="text-lg font-semibold">Ligas y Copas</h3>
+<div class="grid md:grid-cols-2 gap-4">
+<div class="card">
+<h4 class="font-semibold">Liga Spotify (1ª)</h4>
+<ul id="tabla-1" class="mt-2 space-y-1 text-sm"></ul>
+</div>
+<div class="card">
+<h4 class="font-semibold">Liga Puma (2ª)</h4>
+<ul id="tabla-2" class="mt-2 space-y-1 text-sm"></ul>
+</div>
+<div class="card">
+<h4 class="font-semibold">1 OFB (3ª)</h4>
+<ul id="tabla-3" class="mt-2 space-y-1 text-sm"></ul>
+</div>
+<div class="card">
+<h4 class="font-semibold">2 OFB (4ª)</h4>
+<ul id="tabla-4" class="mt-2 space-y-1 text-sm"></ul>
+</div>
+</div>
+</div>
+
+<!-- Calendario -->
+<div id="panel-calendario" class="card hidden space-y-3">
+<h3 class="text-lg font-semibold">Calendario</h3>
+<div id="lista-calendario" class="space-y-2"></div>
+</div>
+</section>
+</div>
+
+<script>
+const $ = s=>document.querySelector(s);
+const show = id=>{ document.querySelectorAll('section').forEach(s=>s.classList.add('hidden')); $(id).classList.remove('hidden'); };
+const money = n=> new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(n)+'M€';
+
+let currentTeam = null;
+const getTeams = ()=>JSON.parse(localStorage.getItem('ofb_teams')||'[]');
+const saveTeams = teams=>localStorage.setItem('ofb_teams',JSON.stringify(teams));
+
+// Registro
+$('#btnRegistrar').onclick = ()=>{
+  const teams = getTeams();
+  const nombre = $('#reg-nombre').value.trim();
+  if(!nombre){alert('Nombre requerido'); return;}
+  if(teams.find(t=>t.nombre===nombre)){alert('Equipo ya existe'); return;}
+  const newTeam = {
+    correo:$('#reg-correo').value,
+    tiktok:$('#reg-tiktok').value,
+    roblox:$('#reg-roblox').value,
+    nombre:nombre,
+    logo:$('#reg-logo').value||'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/26bd.svg',
+    pass:$('#reg-pass').value,
+    division:1,
+    saldo:25,
+    jugadores:[]
+  };
+  teams.push(newTeam); saveTeams(teams); alert('Equipo registrado');
+  $('#reg-correo').value=''; $('#reg-nombre').value='';
+};
+
+// Login equipo
+$('#btnLogin').onclick = ()=>{
+  const nombre = $('#login-nombre').value.trim();
+  const pass = $('#login-pass').value;
+  const team = getTeams().find(t=>t.nombre===nombre && t.pass===pass);
+  if(!team){alert('Equipo no encontrado'); return;}
+  currentTeam = team; show('#view-panel'); updatePanel(); renderJugadores(); renderMercado(); renderLigas();
+};
+
+$('#btnLogout').onclick = ()=>{currentTeam=null; show('#view-inicio');};
+
+// Admin
+$('#btnAdminLogin').onclick = ()=>{
+  if($('#admin-correo').value==='ofbcontacto@gmail.com' && $('#admin-pass').value==='gonzalo2011betis'){
+    alert('Modo admin activo');
+  } else alert('Credenciales incorrectas');
+};
+
+// Panel
+$('#btnIrInscribir').onclick=()=>show('#panel-inscribir');
+$('#btnIrMercado').onclick=()=>{show('#panel-mercado'); renderMercado();};
+$('#btnIrLigas').onclick=()=>{show('#panel-ligas'); renderLigas();};
+$('#btnIrCalendario').onclick=()=>show('#panel-calendario');
+
+function updatePanel(){
+  $('#team-nombre').textContent=currentTeam.nombre;
+  $('#team-logo').src=currentTeam.logo;
+  $('#team-division').textContent=currentTeam.division;
+  $('#team-saldo').textContent=money(currentTeam.saldo);
+}
+
+// Jugadores
+$('#btnGuardarJugador').onclick=()=>{
+  if(currentTeam.jugadores.length>=15){alert('Máximo 15 jugadores'); return;}
+  const tiktok=$('#jug-tiktok').value.trim(), roblox=$('#jug-roblox').value.trim(), apodo=$('#jug-apodo').value.trim();
+  let clausula=Number($('#jug-clausula').value); if(clausula>100) clausula=100;
+  if(!tiktok||!roblox||!apodo){alert('Todos los campos requeridos');return;}
+  currentTeam.jugadores.push({tiktok,roblox,apodo,clausula});
+  const teams=getTeams(); const idx=teams.findIndex(t=>t.nombre===currentTeam.nombre); teams[idx]=currentTeam; saveTeams(teams);
+  renderJugadores();
+};
+function renderJugadores(){
+  const div=$('#lista-mis-jugadores'); div.innerHTML='';
+  currentTeam.jugadores.forEach(j=>{
+    const el=document.createElement('div'); el.className='border p-2 rounded';
+    el.textContent=`${j.apodo} | ${j.tiktok} | ${j.roblox} | Clausula: ${money(j.clausula)}`;
+    div.appendChild(el);
+  });
+}
+
+// Mercado
+$('#buscador').oninput=renderMercado;
+function renderMercado(){
+  const div=$('#lista-mercado'); div.innerHTML='';
+  const search=$('#buscador').value.toLowerCase();
+  const teams=getTeams();
+  teams.forEach(t=>{
+    t.jugadores.forEach(j=>{
+      if(j.apodo.toLowerCase().includes(search) || t.nombre.toLowerCase().includes(search)){
+        const el=document.createElement('div'); el.className='border p-2 rounded flex justify-between items-center';
+        el.innerHTML=`<div>${j.apodo} | ${t.nombre} | ${money(j.clausula)}</div>`;
+        const btn=document.createElement('button'); btn.className='btn bg-red-500 text-white'; btn.textContent='Fichar';
+        btn.onclick=()=>ficharJugador(t.nombre,j.apodo);
+        el.appendChild(btn);
+        div.appendChild(el);
+      }
+    });
+  });
+}
+function ficharJugador(equipoOrigen,nombreJugador){
+  if(currentTeam.jugadores.length>=15){alert('Plazas completas');return;}
+  const teams=getTeams();
+  const origen=teams.find(t=>t.nombre===equipoOrigen);
+  const jugador=origen.jugadores.find(j=>j.apodo===nombreJugador);
+  if(currentTeam.saldo<jugador.clausula){alert('Saldo insuficiente');return;}
+  currentTeam.saldo-=jugador.clausula;
+  origen.saldo+=jugador.clausula;
+  origen.jugadores=origen.jugadores.filter(j=>j.apodo
